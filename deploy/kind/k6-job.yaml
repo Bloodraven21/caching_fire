@@ -1,0 +1,41 @@
+# k6 load run as an in-cluster Job.
+#
+# The script itself lives in deploy/k6/hit-fetch.js and is mounted from a
+# ConfigMap named `k6-script`. The Makefile creates/updates that ConfigMap from
+# the file before applying this Job, so the script is never duplicated here:
+#   kubectl -n caching-fire create configmap k6-script \
+#     --from-file=hit-fetch.js=deploy/k6/hit-fetch.js --dry-run=client -o yaml | kubectl apply -f -
+#
+# BASE_URL points at the app's ClusterIP Service (port 80) in the same namespace.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: k6-hit-fetch
+  namespace: caching-fire
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels:
+        app: k6-hit-fetch
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: k6
+          image: grafana/k6:latest
+          args: ["run", "/scripts/hit-fetch.js"]
+          env:
+            - name: BASE_URL
+              value: "http://caching-fire-go"
+            - name: DURATION
+              value: "30s"
+            - name: FETCH_DELAY
+              value: "5"
+          volumeMounts:
+            - name: script
+              mountPath: /scripts
+      volumes:
+        - name: script
+          configMap:
+            name: k6-script

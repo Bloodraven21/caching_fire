@@ -2,15 +2,15 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: {{ include "o11y-starter.fullname" . }}
+  name: {{ include "caching-fire-go.fullname" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "o11y-starter.labels" . | nindent 4 }}
+    {{- include "caching-fire-go.labels" . | nindent 4 }}
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: {{ include "o11y-starter.fullname" . }}
+    name: {{ include "caching-fire-go.fullname" . }}
   minReplicas: {{ .Values.autoscaling.minReplicas }}
   maxReplicas: {{ .Values.autoscaling.maxReplicas }}
   metrics:

@@ -1,0 +1,10 @@
+# kind cluster for the caching-fire-go demo.
+#   kind create cluster --name caching-fire --config deploy/kind/kind-config.yaml
+#
+# Single control-plane node is enough: the Valkey operator, the app, and the
+# k6 Job all run in-cluster and talk over ClusterIP, so no host port mappings
+# are required. Use `make app-forward` if you want to curl the app from the host.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane

@@ -1,7 +1,7 @@
 # minikube — self-contained values file
 #
 # Usage:
-#   helm upgrade --install o11y-starter ./deploy/helm/o11y-starter -f values-minikube.yaml
+#   helm upgrade --install caching-fire-go ./deploy/helm/caching-fire-go -f values-minikube.yaml
 #
 # Prerequisites:
 #   minikube addons enable ingress          # for Ingress
@@ -16,7 +16,7 @@
 replicaCount: 1
 
 image:
-  repository: o11y-starter
+  repository: caching-fire-go
   pullPolicy: IfNotPresent
   # Overrides the image tag; defaults to the chart appVersion
   tag: ""
@@ -57,7 +57,7 @@ ingress:
   annotations:
     nginx.ingress.kubernetes.io/rewrite-target: /
   hosts:
-    - host: o11y-starter.local
+    - host: caching-fire-go.local
       paths:
         - path: /
           pathType: Prefix
@@ -75,10 +75,10 @@ gateway:
     - name: http
       protocol: HTTP
       port: 80
-      hostname: "o11y-starter.local"
+      hostname: "caching-fire-go.local"
   httpRoute:
     hostnames:
-      - "o11y-starter.local"
+      - "caching-fire-go.local"
     rules:
       - matches:
           - path:
@@ -109,7 +109,7 @@ config:
   # OTEL_EXPORTER_OTLP_ENDPOINT: gRPC endpoint for the OpenTelemetry Collector
   otlpEndpoint: "otel-collector:4317"
   # OTEL_SERVICE_NAME
-  serviceName: "o11y-starter"
+  serviceName: "caching-fire-go"
   # LOG_LEVEL: debug | info | warn | error
   logLevel: "info"
   # HTTP_ADDR: listening address inside the container (keep :8080 to match EXPOSE)

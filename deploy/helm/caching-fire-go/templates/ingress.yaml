@@ -2,10 +2,10 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: {{ include "o11y-starter.fullname" . }}
+  name: {{ include "caching-fire-go.fullname" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "o11y-starter.labels" . | nindent 4 }}
+    {{- include "caching-fire-go.labels" . | nindent 4 }}
   {{- with .Values.ingress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
@@ -30,7 +30,7 @@ spec:
             pathType: {{ .pathType }}
             backend:
               service:
-                name: {{ include "o11y-starter.fullname" $ }}
+                name: {{ include "caching-fire-go.fullname" $ }}
                 port:
                   number: {{ $.Values.service.port }}
           {{- end }}

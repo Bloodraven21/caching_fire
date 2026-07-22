@@ -1,0 +1,99 @@
+# kind — self-contained values file
+#
+# Usage:
+#   helm upgrade --install caching-fire-go ./deploy/helm/caching-fire-go \
+#     -n caching-fire --create-namespace -f values-kind.yaml
+#
+# Differences from the minikube/EKS files:
+#   - image.pullPolicy: Never + a fixed tag — the image is side-loaded with
+#     `kind load docker-image`, never pulled from a registry.
+#   - Ingress and Gateway are OFF. k6 runs inside the cluster and hits the
+#     ClusterIP Service directly; use `make app-forward` to reach it from the host.
+#   - configMap.extraData injects VALKEY_ADDR/CACHE_TTL_SECONDS so the app finds
+#     the Valkey Service the operator created.
+
+replicaCount: 5
+
+image:
+  repository: caching-fire-go
+  pullPolicy: Never
+  tag: "local"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65534
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: false
+
+gateway:
+  enabled: false
+
+resources: {}
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Application config — maps to environment variables read by internal/config/config.go.
+config:
+  # No collector is deployed in this kind stack. The OTLP gRPC exporter dials
+  # lazily, so the app still starts; it just logs periodic export errors.
+  # Deploy an otel-collector Service named "otel-collector" to silence them.
+  otlpEndpoint: "otel-collector:4317"
+  serviceName: "caching-fire-go"
+  logLevel: "info"
+  httpAddr: ":8080"
+
+configMap:
+  enabled: true
+  extraData:
+    # Headless Service the operator created for the `my-cluster` release in the
+    # `valkey` namespace (confirm with `make valkey-svc`). It has no ClusterIP —
+    # the DNS name resolves to the ValkeyCluster pod IPs, and valkey-go
+    # auto-discovers the rest of the cluster topology from there.
+    VALKEY_ADDR: "valkey-my-cluster-valkey-resources.valkey.svc.cluster.local:6379"
+    CACHE_TTL_SECONDS: "10"
+
+secret:
+  type: none
+  data: {}
+  external:
+    refreshInterval: "1h"
+    secretStoreRef:
+      name: ""
+      kind: SecretStore
+    targetName: ""
+    creationPolicy: Owner
+    data: []
+    dataFrom: []

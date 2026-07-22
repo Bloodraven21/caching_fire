@@ -1,11 +1,11 @@
-# o11y_enabled_starter
+# caching-fire-go
 
 A minimal, production-ready Go HTTP service with OpenTelemetry traces, metrics, and logs wired up out of the box. Clone it, rename the module, add your business logic.
 
 ## What's inside
 
 ```
-o11y_enabled_starter/
+caching-fire-go/
 ├── cmd/server/main.go              # Entry point — wires everything together
 ├── internal/
 │   ├── config/config.go            # Env-based config with defaults
@@ -46,8 +46,8 @@ Logs go to **both** stdout and the OTel collector simultaneously. Pod logs and t
 
 ```bash
 # Replace with your own module path
-find . -type f -name "*.go" | xargs sed -i 's|github.com/your-org/o11y-starter|github.com/you/your-service|g'
-sed -i 's|github.com/your-org/o11y-starter|github.com/you/your-service|g' go.mod
+find . -type f -name "*.go" | xargs sed -i 's|github.com/your-org/caching-fire-go|github.com/you/your-service|g'
+sed -i 's|github.com/your-org/caching-fire-go|github.com/you/your-service|g' go.mod
 ```
 
 ### 2. Run locally with Docker Compose
@@ -79,7 +79,7 @@ curl localhost:8080/healthz
 |--------------------------------|-----------------|------------------------------------|
 | `HTTP_ADDR`                    | `:8080`         | Address the HTTP server listens on |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`  | `localhost:4317`| gRPC endpoint of the OTel collector|
-| `OTEL_SERVICE_NAME`            | `o11y-starter`  | Service name in all OTel signals   |
+| `OTEL_SERVICE_NAME`            | `caching-fire-go`  | Service name in all OTel signals   |
 | `LOG_LEVEL`                    | `info`          | Minimum log level for stdout       |
 
 ## Adding your own handler

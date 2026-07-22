@@ -1,17 +1,17 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "o11y-starter.fullname" . }}
+  name: {{ include "caching-fire-go.fullname" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "o11y-starter.labels" . | nindent 4 }}
+    {{- include "caching-fire-go.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
     matchLabels:
-      {{- include "o11y-starter.selectorLabels" . | nindent 6 }}
+      {{- include "caching-fire-go.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -19,7 +19,7 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "o11y-starter.labels" . | nindent 8 }}
+        {{- include "caching-fire-go.labels" . | nindent 8 }}
         {{- with .Values.podLabels }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -28,7 +28,7 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "o11y-starter.serviceAccountName" . }}
+      serviceAccountName: {{ include "caching-fire-go.serviceAccountName" . }}
       {{- with .Values.podSecurityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}
@@ -48,11 +48,11 @@ spec:
           envFrom:
             {{- if .Values.configMap.enabled }}
             - configMapRef:
-                name: {{ include "o11y-starter.fullname" . }}
+                name: {{ include "caching-fire-go.fullname" . }}
             {{- end }}
             {{- if ne .Values.secret.type "none" }}
             - secretRef:
-                name: {{ include "o11y-starter.secretName" . }}
+                name: {{ include "caching-fire-go.secretName" . }}
             {{- end }}
           livenessProbe:
             httpGet:

@@ -69,7 +69,7 @@ func newLoggerProvider(ctx context.Context, res *resource.Resource, endpoint str
 	)
 	global.SetLoggerProvider(lp)
 
-	otelHandler := otelslog.NewHandler("o11y-starter", otelslog.WithLoggerProvider(lp))
+	otelHandler := otelslog.NewHandler("caching-fire-go", otelslog.WithLoggerProvider(lp))
 	stdoutHandler := slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})
 
 	slog.SetDefault(slog.New(&multiHandler{handlers: []slog.Handler{stdoutHandler, otelHandler}}))

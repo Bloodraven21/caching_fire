@@ -11,9 +11,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
 
-	"github.com/your-org/o11y-starter/internal/config"
-	"github.com/your-org/o11y-starter/internal/handler"
-	"github.com/your-org/o11y-starter/internal/observability"
+	"github.com/your-org/caching-fire-go/internal/cache"
+	"github.com/your-org/caching-fire-go/internal/config"
+	"github.com/your-org/caching-fire-go/internal/handler"
+	"github.com/your-org/caching-fire-go/internal/observability"
 )
 
 func main() {
@@ -28,12 +29,25 @@ func main() {
 		return
 	}
 
+	valkeyClient, err := cache.New(cfg.ValkeyAddr)
+	if err != nil {
+		slog.Error("failed to connect to valkey", "error", err, "addr", cfg.ValkeyAddr)
+		return
+	}
+	defer valkeyClient.Close()
+	slog.Info("connected to valkey", "addr", cfg.ValkeyAddr, "ttl", cfg.CacheTTL)
+
 	engine := gin.New()
 	engine.Use(gin.Recovery())
 	engine.Use(otelgin.Middleware(cfg.ServiceName))
 
 	exampleHandler := handler.NewExample()
+	cacheHandler := handler.NewCache(valkeyClient, cfg.CacheTTL)
+
 	engine.GET("/example", exampleHandler.Handle)
+	engine.POST("/hit", cacheHandler.Hit)
+	engine.GET("/hit", cacheHandler.Hit)
+	engine.GET("/fetch", cacheHandler.Fetch)
 	engine.GET("/healthz", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
 	})

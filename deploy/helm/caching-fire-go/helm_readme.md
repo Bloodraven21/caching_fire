@@ -1,6 +1,6 @@
-# o11y-starter Helm Chart
+# caching-fire-go Helm Chart
 
-Helm chart for the **o11y-starter** service — a Go/Gin HTTP server instrumented with OpenTelemetry (traces, metrics, structured logs). The chart ships two self-contained values files: one for **minikube** and one for **AWS EKS**. Pick the file that matches your target and pass it as a single `-f` flag — no base `values.yaml` required.
+Helm chart for the **caching-fire-go** service — a Go/Gin HTTP server instrumented with OpenTelemetry (traces, metrics, structured logs). The chart ships two self-contained values files: one for **minikube** and one for **AWS EKS**. Pick the file that matches your target and pass it as a single `-f` flag — no base `values.yaml` required.
 
 ---
 
@@ -62,15 +62,15 @@ Helm chart for the **o11y-starter** service — a Go/Gin HTTP server instrumente
 minikube addons enable ingress
 
 # 2. Install the chart
-helm upgrade --install o11y-starter ./deploy/helm/o11y-starter \
-  -f deploy/helm/o11y-starter/values-minikube.yaml \
+helm upgrade --install caching-fire-go ./deploy/helm/caching-fire-go \
+  -f deploy/helm/caching-fire-go/values-minikube.yaml \
   --namespace o11y --create-namespace
 
 # 3. Add the host entry (if not using ingress-dns addon)
-echo "$(minikube ip)  o11y-starter.local" | sudo tee -a /etc/hosts
+echo "$(minikube ip)  caching-fire-go.local" | sudo tee -a /etc/hosts
 
 # 4. Test
-curl http://o11y-starter.local/healthz
+curl http://caching-fire-go.local/healthz
 ```
 
 To use the **Gateway API** instead of Ingress on minikube:
@@ -79,8 +79,8 @@ To use the **Gateway API** instead of Ingress on minikube:
 # Install Gateway API CRDs + nginx-gateway-fabric first
 kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.0/standard-install.yaml
 
-helm upgrade --install o11y-starter ./deploy/helm/o11y-starter \
-  -f deploy/helm/o11y-starter/values-minikube.yaml \
+helm upgrade --install caching-fire-go ./deploy/helm/caching-fire-go \
+  -f deploy/helm/caching-fire-go/values-minikube.yaml \
   --set ingress.enabled=false \
   --set gateway.enabled=true \
   --namespace o11y --create-namespace
@@ -90,27 +90,27 @@ helm upgrade --install o11y-starter ./deploy/helm/o11y-starter \
 
 ```bash
 # 1. Build and push the image to ECR
-ECR=123456789.dkr.ecr.us-east-1.amazonaws.com/o11y-starter
+ECR=123456789.dkr.ecr.us-east-1.amazonaws.com/caching-fire-go
 docker build -t $ECR:latest .
 docker push $ECR:latest
 
 # 2. Install the chart
-helm upgrade --install o11y-starter ./deploy/helm/o11y-starter \
-  -f deploy/helm/o11y-starter/values-eks.yaml \
+helm upgrade --install caching-fire-go ./deploy/helm/caching-fire-go \
+  -f deploy/helm/caching-fire-go/values-eks.yaml \
   --set image.repository=$ECR \
   --set image.tag=latest \
-  --set serviceAccount.annotations."eks\.amazonaws\.com/role-arn"=arn:aws:iam::123456789:role/o11y-starter \
+  --set serviceAccount.annotations."eks\.amazonaws\.com/role-arn"=arn:aws:iam::123456789:role/caching-fire-go \
   --namespace o11y --create-namespace
 
 # 3. Retrieve the ALB hostname (takes ~60 s to provision)
-kubectl get ingress o11y-starter -n o11y
+kubectl get ingress caching-fire-go -n o11y
 ```
 
 To use **VPC Lattice** (Gateway API) instead of the ALB Ingress on EKS:
 
 ```bash
-helm upgrade --install o11y-starter ./deploy/helm/o11y-starter \
-  -f deploy/helm/o11y-starter/values-eks.yaml \
+helm upgrade --install caching-fire-go ./deploy/helm/caching-fire-go \
+  -f deploy/helm/caching-fire-go/values-eks.yaml \
   --set ingress.enabled=false \
   --set gateway.enabled=true \
   --set gateway.className=amazon-vpc-lattice
@@ -121,7 +121,7 @@ helm upgrade --install o11y-starter ./deploy/helm/o11y-starter \
 ## Chart Structure
 
 ```
-deploy/helm/o11y-starter/
+deploy/helm/caching-fire-go/
 ├── Chart.yaml                  # chart metadata and version
 ├── values-minikube.yaml        # self-contained values for minikube
 ├── values-eks.yaml             # self-contained values for AWS EKS
@@ -152,14 +152,14 @@ All keys below are present in **both** `values-minikube.yaml` and `values-eks.ya
 
 ```yaml
 image:
-  repository: o11y-starter
+  repository: caching-fire-go
   pullPolicy: IfNotPresent
   tag: ""
 ```
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `image.repository` | string | `o11y-starter` | Container image repository. For EKS this should be the full ECR URI, e.g. `123456789.dkr.ecr.us-east-1.amazonaws.com/o11y-starter`. |
+| `image.repository` | string | `caching-fire-go` | Container image repository. For EKS this should be the full ECR URI, e.g. `123456789.dkr.ecr.us-east-1.amazonaws.com/caching-fire-go`. |
 | `image.pullPolicy` | string | `IfNotPresent` | Kubernetes image pull policy. Use `Always` in CI or when tags are mutable (e.g. `latest`). |
 | `image.tag` | string | `""` | Image tag. Empty string falls back to `Chart.appVersion` (`0.1.0`). Pin this to a specific digest in production. |
 | `imagePullSecrets` | list | `[]` | List of `{ name: <secret> }` objects referencing `kubernetes.io/dockerconfigjson` Secrets. Required when pulling from a private registry outside of IRSA/instance-profile scope. |
@@ -195,7 +195,7 @@ serviceAccount:
   create: true
   automount: true
   annotations:
-    eks.amazonaws.com/role-arn: "arn:aws:iam::ACCOUNT_ID:role/o11y-starter-role"
+    eks.amazonaws.com/role-arn: "arn:aws:iam::ACCOUNT_ID:role/caching-fire-go-role"
   name: ""
 ```
 
@@ -282,7 +282,7 @@ ingress:
   annotations:
     nginx.ingress.kubernetes.io/rewrite-target: /
   hosts:
-    - host: o11y-starter.local
+    - host: caching-fire-go.local
       paths:
         - path: /
           pathType: Prefix
@@ -332,10 +332,10 @@ gateway:
     - name: http
       protocol: HTTP
       port: 80
-      hostname: "o11y-starter.local"
+      hostname: "caching-fire-go.local"
   httpRoute:
     hostnames:
-      - "o11y-starter.local"
+      - "caching-fire-go.local"
     rules:
       - matches:
           - path:
@@ -373,8 +373,8 @@ Uses the standard `gateway.networking.k8s.io/v1` API (GA since Kubernetes 1.28).
 | `gateway.existingGatewayName` | string | `""` | Name of an existing `Gateway` the `HTTPRoute` should attach to. Required when `gateway.create: false`. |
 | `gateway.className` | string | `nginx` minikube / `amazon-vpc-lattice` EKS | `spec.gatewayClassName` — selects the Gateway controller implementation. Other common values: `istio`, `cilium`. |
 | `gateway.listeners` | list | see above | List of listeners defined on the `Gateway`. Each listener specifies a `name`, `protocol` (`HTTP`/`HTTPS`/`TLS`), `port`, and optional `hostname`. `allowedRoutes.namespaces.from: Same` is set automatically, restricting attachment to routes in the same namespace. |
-| `gateway.listeners[].hostname` | string | `o11y-starter.local` minikube / `"*"` EKS | The hostname this listener matches. Use `"*"` to match all hostnames — required on EKS/VPC Lattice where the DNS name is generated after provisioning. Must align with `gateway.httpRoute.hostnames`. |
-| `gateway.httpRoute.hostnames` | list | `["o11y-starter.local"]` minikube / `[]` EKS | Hostnames the `HTTPRoute` matches. Must be equal to or a subset of the listener's hostname. Leave empty (`[]`) when `gateway.listeners[].hostname` is `"*"`. |
+| `gateway.listeners[].hostname` | string | `caching-fire-go.local` minikube / `"*"` EKS | The hostname this listener matches. Use `"*"` to match all hostnames — required on EKS/VPC Lattice where the DNS name is generated after provisioning. Must align with `gateway.httpRoute.hostnames`. |
+| `gateway.httpRoute.hostnames` | list | `["caching-fire-go.local"]` minikube / `[]` EKS | Hostnames the `HTTPRoute` matches. Must be equal to or a subset of the listener's hostname. Leave empty (`[]`) when `gateway.listeners[].hostname` is `"*"`. |
 | `gateway.httpRoute.rules[].matches[].path.type` | string | `PathPrefix` | `PathPrefix` — matches any path starting with `value`. `Exact` — matches only the literal value. `RegularExpression` — matches a regex (implementation-dependent). |
 | `gateway.httpRoute.rules[].matches[].path.value` | string | `/` | The path to match against incoming requests. |
 
@@ -444,7 +444,7 @@ affinity: {}
 ```yaml
 config:
   otlpEndpoint: "otel-collector:4317"
-  serviceName: "o11y-starter"
+  serviceName: "caching-fire-go"
   logLevel: "info"
   httpAddr: ":8080"
 ```
@@ -454,7 +454,7 @@ These values are written into the `ConfigMap` and loaded into the pod via `envFr
 | Key | Env var | Default | Description |
 |---|---|---|---|
 | `config.otlpEndpoint` | `OTEL_EXPORTER_OTLP_ENDPOINT` | `otel-collector:4317` | gRPC endpoint of the OpenTelemetry Collector. The service sends traces and metrics here. In-cluster format is `<service-name>:<port>`. For a Collector running outside the cluster, use a full hostname or IP. |
-| `config.serviceName` | `OTEL_SERVICE_NAME` | `o11y-starter` | Service name attached to every span and metric as the `service.name` resource attribute. Appears in your tracing backend (Jaeger, Tempo, X-Ray) and metrics dashboards. |
+| `config.serviceName` | `OTEL_SERVICE_NAME` | `caching-fire-go` | Service name attached to every span and metric as the `service.name` resource attribute. Appears in your tracing backend (Jaeger, Tempo, X-Ray) and metrics dashboards. |
 | `config.logLevel` | `LOG_LEVEL` | `info` | Minimum log level emitted by `log/slog`. Accepted values: `debug`, `info`, `warn`, `error`. Use `debug` in development to see per-request trace/span details. |
 | `config.httpAddr` | `HTTP_ADDR` | `:8080` | `host:port` the HTTP server binds to inside the container. Keep this as `:8080` to match the `EXPOSE 8080` in the Dockerfile and `service.targetPort`. |
 
@@ -572,8 +572,8 @@ Creates an `ExternalSecret` (API version `external-secrets.io/v1beta1`). The Ext
 ### minikube — native Secret
 
 ```bash
-helm upgrade --install o11y-starter ./deploy/helm/o11y-starter \
-  -f deploy/helm/o11y-starter/values-minikube.yaml \
+helm upgrade --install caching-fire-go ./deploy/helm/caching-fire-go \
+  -f deploy/helm/caching-fire-go/values-minikube.yaml \
   --set secret.type=native \
   --set secret.data.DATABASE_URL="postgres://localhost:5432/dev" \
   --set secret.data.API_KEY="localkey"
@@ -600,18 +600,18 @@ spec:
       auth:
         jwt:
           serviceAccountRef:
-            name: o11y-starter
+            name: caching-fire-go
             namespace: o11y
 EOF
 
 # 3. Install the chart with external secrets
-helm upgrade --install o11y-starter ./deploy/helm/o11y-starter \
-  -f deploy/helm/o11y-starter/values-eks.yaml \
+helm upgrade --install caching-fire-go ./deploy/helm/caching-fire-go \
+  -f deploy/helm/caching-fire-go/values-eks.yaml \
   --set secret.type=external \
   --set secret.external.secretStoreRef.name=aws-secrets-manager \
   --set secret.external.secretStoreRef.kind=ClusterSecretStore \
   --set "secret.external.data[0].secretKey=DATABASE_URL" \
-  --set "secret.external.data[0].remoteRef.key=o11y-starter/prod/db" \
+  --set "secret.external.data[0].remoteRef.key=caching-fire-go/prod/db" \
   --set "secret.external.data[0].remoteRef.property=url"
 ```
 

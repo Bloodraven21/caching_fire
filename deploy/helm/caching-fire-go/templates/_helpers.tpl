@@ -1,7 +1,7 @@
 {{/*
 Expand the name of the chart.
 */}}
-{{- define "o11y-starter.name" -}}
+{{- define "caching-fire-go.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
@@ -9,7 +9,7 @@ Expand the name of the chart.
 Create a default fully qualified app name.
 Truncate at 63 chars because some Kubernetes name fields are limited.
 */}}
-{{- define "o11y-starter.fullname" -}}
+{{- define "caching-fire-go.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -25,16 +25,16 @@ Truncate at 63 chars because some Kubernetes name fields are limited.
 {{/*
 Create chart label value.
 */}}
-{{- define "o11y-starter.chart" -}}
+{{- define "caching-fire-go.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Common labels applied to every resource.
 */}}
-{{- define "o11y-starter.labels" -}}
-helm.sh/chart: {{ include "o11y-starter.chart" . }}
-{{ include "o11y-starter.selectorLabels" . }}
+{{- define "caching-fire-go.labels" -}}
+helm.sh/chart: {{ include "caching-fire-go.chart" . }}
+{{ include "caching-fire-go.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
@@ -44,17 +44,17 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{/*
 Selector labels used by the Deployment and Service.
 */}}
-{{- define "o11y-starter.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "o11y-starter.name" . }}
+{{- define "caching-fire-go.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "caching-fire-go.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
 ServiceAccount name — uses explicit name, or generates one, or uses "default".
 */}}
-{{- define "o11y-starter.serviceAccountName" -}}
+{{- define "caching-fire-go.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "o11y-starter.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "caching-fire-go.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
@@ -63,17 +63,17 @@ ServiceAccount name — uses explicit name, or generates one, or uses "default".
 {{/*
 Gateway resource name — uses explicit name or falls back to fullname.
 */}}
-{{- define "o11y-starter.gatewayName" -}}
-{{- default (include "o11y-starter.fullname" .) .Values.gateway.name }}
+{{- define "caching-fire-go.gatewayName" -}}
+{{- default (include "caching-fire-go.fullname" .) .Values.gateway.name }}
 {{- end }}
 
 {{/*
 Name of the Gateway the HTTPRoute parentRef points to.
 When gateway.create is false, uses gateway.existingGatewayName.
 */}}
-{{- define "o11y-starter.httpRouteParentRef" -}}
+{{- define "caching-fire-go.httpRouteParentRef" -}}
 {{- if .Values.gateway.create }}
-{{- include "o11y-starter.gatewayName" . }}
+{{- include "caching-fire-go.gatewayName" . }}
 {{- else }}
 {{- required "gateway.existingGatewayName is required when gateway.create is false" .Values.gateway.existingGatewayName }}
 {{- end }}
@@ -84,10 +84,10 @@ Name of the Kubernetes Secret the Deployment's envFrom references.
 For native secrets this is the fullname; for external secrets it uses
 secret.external.targetName when set (ESO writes the synced Secret there).
 */}}
-{{- define "o11y-starter.secretName" -}}
+{{- define "caching-fire-go.secretName" -}}
 {{- if and (eq .Values.secret.type "external") .Values.secret.external.targetName }}
 {{- .Values.secret.external.targetName }}
 {{- else }}
-{{- include "o11y-starter.fullname" . }}
+{{- include "caching-fire-go.fullname" . }}
 {{- end }}
 {{- end }}

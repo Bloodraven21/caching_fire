@@ -1,7 +1,7 @@
 # AWS EKS — self-contained values file
 #
 # Usage:
-#   helm upgrade --install o11y-starter ./deploy/helm/o11y-starter -f values-eks.yaml
+#   helm upgrade --install caching-fire-go ./deploy/helm/caching-fire-go -f values-eks.yaml
 #
 # Prerequisites on the cluster:
 #   - AWS Load Balancer Controller  (for ingress.className: alb)
@@ -12,7 +12,7 @@
 replicaCount: 1
 
 image:
-  repository: o11y-starter
+  repository: caching-fire-go
   pullPolicy: IfNotPresent
   # Overrides the image tag; defaults to the chart appVersion
   tag: ""
@@ -26,7 +26,7 @@ serviceAccount:
   automount: true
   annotations:
     # Replace with the ARN of the IAM role created for this service.
-    eks.amazonaws.com/role-arn: "arn:aws:iam::ACCOUNT_ID:role/o11y-starter-role"
+    eks.amazonaws.com/role-arn: "arn:aws:iam::ACCOUNT_ID:role/caching-fire-go-role"
   name: ""
 
 podAnnotations: {}
@@ -61,7 +61,7 @@ ingress:
     # alb.ingress.kubernetes.io/ssl-redirect: "443"
   hosts:
     # ALB generates its own hostname — leave host empty and read it from
-    # `kubectl get ingress o11y-starter -n <namespace>` after deployment.
+    # `kubectl get ingress caching-fire-go -n <namespace>` after deployment.
     - host: ""
       paths:
         - path: /
@@ -115,7 +115,7 @@ config:
   # OTEL_EXPORTER_OTLP_ENDPOINT: gRPC endpoint for the OpenTelemetry Collector
   otlpEndpoint: "otel-collector:4317"
   # OTEL_SERVICE_NAME
-  serviceName: "o11y-starter"
+  serviceName: "caching-fire-go"
   # LOG_LEVEL: debug | info | warn | error
   logLevel: "info"
   # HTTP_ADDR: listening address inside the container (keep :8080 to match EXPOSE)
@@ -161,14 +161,14 @@ secret:
     # data:
     #   - secretKey: DATABASE_URL          # env var name in the pod
     #     remoteRef:
-    #       key: o11y-starter/prod/database  # secret path in ASM
+    #       key: caching-fire-go/prod/database  # secret path in ASM
     #       property: url                    # JSON field within the secret value
     #   - secretKey: API_KEY
     #     remoteRef:
-    #       key: o11y-starter/prod/api-key
+    #       key: caching-fire-go/prod/api-key
     data: []
     # Bulk-import all keys under an ASM path as individual Secret entries.
     # dataFrom:
     #   - extract:
-    #       key: o11y-starter/prod/secrets
+    #       key: caching-fire-go/prod/secrets
     dataFrom: []

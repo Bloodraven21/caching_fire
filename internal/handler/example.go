@@ -18,7 +18,7 @@ type Example struct {
 }
 
 func NewExample() *Example {
-	meter := otel.Meter("o11y-starter")
+	meter := otel.Meter("caching-fire-go")
 
 	requests, _ := meter.Int64Counter("example_requests_total",
 		metric.WithDescription("Total number of /example requests"),
@@ -36,7 +36,7 @@ func (e *Example) Handle(c *gin.Context) {
 	start := time.Now()
 
 	// Create a child span for any work done inside this handler.
-	tracer := otel.Tracer("o11y-starter")
+	tracer := otel.Tracer("caching-fire-go")
 	ctx, span := tracer.Start(ctx, "example.handle",
 		trace.WithAttributes(attribute.String("http.method", c.Request.Method)),
 	)

@@ -2,13 +2,13 @@
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: {{ include "o11y-starter.fullname" . }}
+  name: {{ include "caching-fire-go.fullname" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "o11y-starter.labels" . | nindent 4 }}
+    {{- include "caching-fire-go.labels" . | nindent 4 }}
 spec:
   parentRefs:
-    - name: {{ include "o11y-starter.httpRouteParentRef" . }}
+    - name: {{ include "caching-fire-go.httpRouteParentRef" . }}
       namespace: {{ .Release.Namespace }}
   {{- with .Values.gateway.httpRoute.hostnames }}
   hostnames:
@@ -27,7 +27,7 @@ spec:
         {{- end }}
       {{- end }}
       backendRefs:
-        - name: {{ include "o11y-starter.fullname" $ }}
+        - name: {{ include "caching-fire-go.fullname" $ }}
           port: {{ $.Values.service.port }}
     {{- end }}
 {{- end }}
