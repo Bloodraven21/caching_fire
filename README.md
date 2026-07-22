@@ -73,6 +73,79 @@ curl localhost:8080/example
 curl localhost:8080/healthz
 ```
 
+## Cache demo on Kubernetes (kind + Valkey operator)
+
+This repo ships a full local Kubernetes test: a Valkey cluster managed by the
+Valkey operator, the Go app pointed at it via `/hit` and `/fetch`, and a
+[k6](https://k6.io/) Job driving the `/hit` → wait 5s → `/fetch` pattern from
+inside the cluster. Everything is wrapped in `make` targets and runs on
+[kind](https://kind.sigs.k8s.io/).
+
+**Cache endpoints under test:**
+
+| Endpoint | Description |
+|----------|-------------|
+| `POST /hit` | Generates a 2 KB payload, stores it in Valkey under a fresh key (TTL 10s), returns the key |
+| `GET /fetch?key=` | `200` if the key is still cached, `404` once its TTL has elapsed |
+
+### Prerequisites
+
+- `docker`, `kind`, `kubectl`, `helm`
+- A Helm repo named **`valkey`** added locally — this is where the operator and
+  cluster charts are pulled from. The Makefile runs
+  `helm install … valkey/valkey-operator` and `valkey/valkey-resources` verbatim:
+
+  ```bash
+  helm repo add valkey <your-valkey-charts-repo-url>
+  helm repo update
+  ```
+
+### Run the whole thing
+
+From the repo root:
+
+```bash
+make kind-all
+```
+
+This creates the kind cluster and then runs, in order:
+
+1. **`valkey-operator`** — `helm install valkey-operator valkey/valkey-operator -n valkey-operator-system --create-namespace`
+2. **`valkey-cluster`** — `helm install my-cluster valkey/valkey-resources -n valkey --create-namespace`, then waits for the ValkeyCluster pods to be Ready
+3. **`kind-image`** — builds the app image and side-loads it into the cluster (`kind load`)
+4. **`deploy-app`** — `helm upgrade --install` the app chart with `values-kind.yaml` into `ns/caching-fire`
+5. **`k6-job`** — runs the k6 load Job in-cluster and tails its results
+
+Each step is also a standalone target — run `make help` to list them, or step
+through them one at a time.
+
+### How the app finds Valkey
+
+The operator names the Valkey Service after the release, not `my-cluster`. For
+the `my-cluster` release in `ns/valkey` it creates a **headless** Service
+(`CLUSTER-IP: None`) named `valkey-my-cluster-valkey-resources`, so the app is
+configured with:
+
+```
+VALKEY_ADDR=valkey-my-cluster-valkey-resources.valkey.svc.cluster.local:6379
+```
+
+(set in `deploy/helm/caching-fire-go/values-kind.yaml`). If your release or
+namespace differs, confirm the name with `make valkey-svc` and update that one
+line — the app fail-fasts on a bad address, so pods `CrashLoopBackOff` rather
+than start.
+
+### Re-run the load test / teardown
+
+```bash
+make k6-job        # re-run k6 against the running app
+make app-forward   # forward svc/caching-fire-go -> localhost:8080 to curl by hand
+make kind-down     # delete the whole kind cluster
+```
+
+Full walkthrough, architecture diagram, and troubleshooting live in
+[`deploy/kind/README.md`](deploy/kind/README.md).
+
 ## Environment variables
 
 | Variable                       | Default         | Description                        |
