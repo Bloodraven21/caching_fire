@@ -154,6 +154,8 @@ Full walkthrough, architecture diagram, and troubleshooting live in
 | `OTEL_EXPORTER_OTLP_ENDPOINT`  | `localhost:4317`| gRPC endpoint of the OTel collector|
 | `OTEL_SERVICE_NAME`            | `caching-fire-go`  | Service name in all OTel signals   |
 | `LOG_LEVEL`                    | `info`          | Minimum log level for stdout       |
+| `VALKEY_ADDR`                  | `localhost:6379`| Address of the Valkey cache        |
+| `CACHE_TTL_SECONDS`            | `10`            | TTL for `/hit` payloads            |
 
 ## Adding your own handler
 

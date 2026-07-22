@@ -23,7 +23,7 @@ export const options = {
       // Each iteration parks for FETCH_DELAY seconds, so VUs must cover
       // rate * delay concurrent iterations plus headroom.
       preAllocatedVUs: 1000,
-      maxVUs: 3000,
+      maxVUs: 300000,
     },
   },
   thresholds: {
